@@ -1,0 +1,9 @@
+/* One shared document, visibly bounded example window throughout every phase. */
+.website{border-radius:12px;outline:1px solid #9f978c;box-shadow:0 16px 48px #27231f26;isolation:isolate}
+.website .browser-chrome{display:flex;flex-shrink:0;height:36px;min-height:36px;opacity:1;gap:12px;padding:0 12px;background:#e8e5df;border-bottom:1px solid #c9c3b9;color:#403a33;letter-spacing:0;font:11px/1 Arial,sans-serif}
+.website .browser-dots{flex-shrink:0;letter-spacing:2px;color:#82796d;font-size:10px}
+.website .browser-address{flex:1;min-width:0;max-width:560px;overflow:hidden;text-overflow:ellipsis;text-align:center;background:#faf9f6;border:1px solid #d5cfc5;border-radius:5px;padding:5px 12px;white-space:nowrap}
+.website .browser-example{flex-shrink:0;background:#27231f;color:#fff;border-radius:3px;padding:5px 7px;font-size:9px;letter-spacing:.8px;font-weight:bold}
+.website .frame-state{flex-shrink:0;min-width:78px;text-align:right;color:#5c5043;font-size:9px;font-weight:bold;letter-spacing:.5px}
+.website .hero{height:calc(100% - 126px)}
+@media(max-width:760px){.website{border-radius:9px}.website .browser-chrome{gap:7px;padding:0 8px}.website .browser-dots{display:none}.website .browser-address{padding:5px 6px;font-size:10px}.website .browser-example{font-size:9px;letter-spacing:.4px;padding:5px}.website .frame-state{min-width:36px;font-size:9px;letter-spacing:0}.website .hero{height:calc(100% - 124px)!important}}

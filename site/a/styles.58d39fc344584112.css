@@ -1,0 +1,288 @@
+@font-face { font-family: Instrument; src: url('InstrumentSans-Variable.b24f181258481695.ttf'); font-display: swap; }
+@font-face { font-family: Bebas; src: url('BebasNeue-Regular.08e4623805102d81.ttf'); font-display: swap; }
+
+:root {
+  --paper: #f4f1e9; --ink: #27231f; --muted: #6f6457; --accent: #af4b20; --card: #fffdf7f2; --line: #d8cdbd;
+  --top: 60px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 Instrument, Arial, sans-serif; }
+a { color: inherit; text-underline-offset: 4px; }
+button { font: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.skip { position: absolute; left: -9999px; top: 8px; z-index: 100; background: #fff; padding: 8px 12px; }
+.skip:focus { left: 16px; }
+
+/* top bar */
+.topbar { position: fixed; inset: 0 0 auto; height: var(--top); z-index: 40; display: flex; align-items: center; gap: 20px;
+  padding: 0 max(16px, env(safe-area-inset-left)); background: #fffdf7e6; border-bottom: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.brand { font: 30px/1 Bebas, sans-serif; letter-spacing: 1px; text-decoration: none; margin-right: auto; }
+.topbar nav { display: flex; gap: 4px; }
+.topbar nav a { font-size: 13px; text-decoration: none; padding: 10px 12px; min-height: 44px; display: inline-flex; align-items: center; border-radius: 4px; }
+.topbar nav a:hover { background: #efe7da; }
+.topbar button { font-size: 12px; border: 1px solid #bcb2a4; background: #fffdf7; padding: 9px 12px; min-height: 44px; cursor: pointer; }
+
+/* scroll track + pinned stage */
+main { padding-top: var(--top); }
+#experience { position: relative; height: 1474vh; height: 1474svh;  /* = TRACK_VH in app.js */ }
+#stage { position: sticky; top: var(--top); height: calc(100vh - var(--top)); height: calc(100svh - var(--top)); overflow: hidden; background: #202020; isolation: isolate; }
+#poster, #film { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; display: block; z-index: 0; }
+#film { z-index: 2; }                 /* above the website: the monitor glass is a hole in the film (app.c1a2328073edae7b.js) */
+body.bands #stage { background: #2a2723; }
+#film { opacity: 0; transition: opacity .3s; }
+#film.ready { opacity: 1; }
+
+/* projected surfaces (z=10 band): sized in their own pixels, placed by matrix3d */
+.surface { position: absolute; left: 0; top: 0; transform-origin: 0 0; z-index: 5; pointer-events: none; opacity: 0; will-change: transform, opacity; backface-visibility: hidden; }
+
+/* website on the monitor */
+#screen { width: 1280px; height: 800px; z-index: 1; background: #0e0e0f; }   /* behind the film; dark glass under the dimmed site */
+.site { position: relative; width: 100%; height: 100%; overflow: hidden; background: #f2f0e7; }
+.chrome { height: 40px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font: 13px Arial, sans-serif; background: #e8e5de; border-bottom: 1px solid #cec9bf; }
+.chrome strong { font-size: 10px; letter-spacing: 1px; background: #27231f; color: #fff; padding: 3px 8px; }
+.chrome .addr { background: #fff; border: 1px solid #cec9bf; border-radius: 12px; padding: 3px 14px; min-width: 46%; text-align: center; color: #4a4a4a; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 70%; }
+.site-frame { position: absolute; left: 0; top: 40px; width: 1280px; height: 760px; border: 0; background: #fff; opacity: 0; }
+
+/* book pages */
+.page { width: 700px; height: 1150px; padding: 70px 60px; color: #4a3b2c; }
+.page .kicker { font-size: 26px; letter-spacing: .08em; color: var(--accent); margin: 0; }
+.page h2 { font: 92px/1.02 Georgia, serif; letter-spacing: -2px; margin: 46px 0; }
+.page p { font-size: 36px; line-height: 1.45; }
+.page ul { list-style: none; padding: 0; margin: 30px 0; font: 54px/1.5 Georgia, serif; }
+.page ul li::before { content: '— '; color: var(--accent); }
+.page .foot { position: absolute; bottom: 70px; left: 60px; right: 60px; font-size: 30px; color: #886d51; }
+
+.page.web { padding: 0; overflow: hidden; background: #fbf8f1; }
+/* rendered at a 1050 px viewport (tablet/desktop layout), scaled to the 700 px page */
+.page.web iframe { width: 1050px; height: 1725px; border: 0; transform: scale(.6667); transform-origin: 0 0; background: #fff; }
+
+/* opens the URL currently on the monitor or book (actionable, above the sandwich) */
+.open-example { position: absolute; z-index: 25; right: 4%; top: 16px; background: #fffdf7; border: 1px solid #bcb2a4; padding: 10px 14px; min-height: 44px; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; }
+.open-example[hidden] { display: none; }
+
+/* chapter copy (z=10) */
+.copy { position: absolute; z-index: 10; top: 6%; left: max(4%, env(safe-area-inset-left)); max-width: 380px; padding: 20px 22px;
+  background: var(--card); border: 1px solid var(--line); pointer-events: none; transition: opacity .35s, transform .35s; }
+.copy.hide { opacity: 0; transform: translateY(-8px); }
+.copy.caption { top: auto; bottom: 52px; max-width: min(640px, 92%); padding: 12px 18px; }
+.copy.caption h1 { font-size: clamp(24px, 2.4vw, 34px); margin: 6px 0 6px; }
+.copy.caption h1 br { display: none; }
+.eyebrow { font-size: 11px; letter-spacing: .13em; color: var(--accent); margin: 0; }
+.copy h1 { font: clamp(34px, 4vw, 58px)/1 Bebas, sans-serif; margin: 12px 0 14px; letter-spacing: .5px; }
+.copy p:last-child { font-size: 14px; margin: 0; }
+
+/* pricing card (z=20, actionable). In the 3D view the open pamphlet shows the prices, so the card is a slim row of the
+   two brief buttons beneath it; its headings and prices stay in the page for screen readers (visually hidden). */
+.pricing { position: absolute; z-index: 20; right: 2.5%; top: 50%; width: min(390px, 92%); transform: translate(0, -50%); padding: 20px 22px;
+  background: #fffdf6f5; border: 1px solid #cbbb9f; opacity: 0; visibility: hidden; transition: opacity .4s, visibility .4s; }
+.pricing.show { opacity: 1; visibility: visible; }
+.pricing h2 { font: clamp(30px, 3vw, 44px)/1 Bebas, sans-serif; margin: 12px 0 18px; }
+.price-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.pricing .price-grid { grid-template-columns: 1fr; gap: 10px; }
+.pricing .price-grid article { padding: 12px 16px; }
+.pricing .price { font-size: 28px; margin: 6px 0; }
+.pricing { top: auto; bottom: 58px; left: 50%; right: auto; width: auto; max-width: 92%; transform: translateX(-50%); padding: 8px; display: flex; flex-direction: column; align-items: center; }
+.pricing .price-grid { display: flex; gap: 8px; }
+.pricing .price-grid article { padding: 0; border: 0; background: none; }
+.pricing a { margin: 0; white-space: nowrap; }
+.pricing > .eyebrow, .pricing h2, .pricing h3, .pricing .price, .pricing .price-grid .eyebrow, .pricing .terms {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; padding: 0; }
+.price-grid article { padding: 16px 18px; border: 1px solid #d4c6b3; background: #fff; }
+.price-grid h3 { font: 26px/1.05 Bebas, sans-serif; margin: 8px 0; }
+.price { font: 34px/1.1 Georgia, serif; margin: 10px 0; }
+.price small { display: block; font: 13px Instrument, sans-serif; margin-top: 6px; color: var(--muted); }
+.pricing a, .read a { display: inline-block; margin-top: 8px; font-size: 14px; padding: 11px 14px; min-height: 44px; background: var(--accent); color: #fff; text-decoration: none; }
+.terms { font-size: 12px; color: var(--muted); margin: 14px 0 0; }
+
+/* HUD */
+.bottom { position: absolute; z-index: 10; bottom: 16px; left: 4%; right: 4%; display: flex; justify-content: space-between; font-size: 10px; letter-spacing: .1em;
+  background: #fffdf4d9; padding: 6px 10px; pointer-events: none; }
+.loader { position: absolute; z-index: 30; left: 50%; bottom: 60px; transform: translateX(-50%); background: #fffdf7f2; border: 1px solid var(--line); padding: 10px 14px; font-size: 12px; display: flex; gap: 12px; align-items: center; }
+.loader.done { display: none; }
+.loader .bar { width: 140px; height: 4px; background: #e6dccb; display: block; }
+.loader .bar i { display: block; height: 100%; width: 0; background: var(--accent); }
+.play { position: absolute; z-index: 25; right: 4%; bottom: 56px; border: 1px solid #bcb2a4; background: #fffdf7; padding: 10px 14px; min-height: 44px; cursor: pointer; font-size: 13px; }
+
+/* ---------- below the film / static site ---------- */
+.read { max-width: 1180px; margin: 0 auto; padding: 72px 24px 96px; }
+.read .chapter { border-top: 1px solid #bcad98; padding: 26px 0 40px; }
+.read h2 { font: clamp(36px, 5vw, 56px)/1.02 Bebas, sans-serif; margin: 12px 0 16px; }
+.read p { max-width: 72ch; }
+.price-grid.static > div { border: 1px solid #d4c6b3; padding: 18px; background: #fffdf8; }
+.price-grid.static h3 { font-size: 30px; }
+.credit { font-size: 13px; color: var(--muted); border-top: 1px solid #bcad98; padding-top: 20px; }
+.static-only { display: none; }
+.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 11px 16px; background: var(--accent); color: #fff; border: 1px solid var(--accent); text-decoration: none; font-size: 14px; cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: #a99b88; }
+.text-link { font-size: 15px; }
+
+/* static view (and no JS): a designed page instead of the pinned film */
+body[data-mode=static] #experience, html:not(.js) #experience { display: none; }
+body[data-mode=static] .static-only, html:not(.js) .static-only { display: revert; }
+html:not(.js) .device, html:not(.js) .hero-actions .ghost { display: none !important; }
+body[data-mode=static] .read, html:not(.js) .read { padding-top: 0; }
+.static-hero { position: relative; margin: 0 -24px 56px; min-height: min(78vh, 720px); color: var(--ink); }
+.static-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.static-hero-copy { position: absolute; left: 5%; bottom: 8%; max-width: 520px; background: var(--card); border: 1px solid var(--line); padding: 26px 28px; }
+.static-hero-copy h1 { font: clamp(40px, 5vw, 72px)/.98 Bebas, sans-serif; margin: 12px 0 14px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 0; }
+body[data-mode=static] .chapter, html:not(.js) .chapter { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px; align-items: center; padding: 56px 0; }
+body[data-mode=static] .chapter.flip .chapter-text, html:not(.js) .chapter.flip .chapter-text { order: 2; }
+.read figure { margin: 0; }
+.read figure img, .read figure video { width: 100%; height: auto; display: block; }
+.read figure > img { border: 1px solid var(--line); }
+.device { background: #1d1b19; padding: 0 10px 10px; border-radius: 10px; box-shadow: 0 18px 40px #3b2e2033; }
+.device-bar { display: flex; gap: 18px; color: #d8d1c6; font-size: 11px; padding: 9px 4px; }
+.device video { background: #f2f0e7; border-radius: 3px; }
+.device figcaption { color: #cfc6b8; font-size: 12px; padding-top: 8px; }
+.styles { list-style: none; padding: 0; margin: 18px 0; font: 30px/1.4 Georgia, serif; }
+.styles li::before { content: '— '; color: var(--accent); }
+.example-card { display: grid; grid-template-columns: 150px 1fr; gap: 14px; align-items: center; text-decoration: none; border: 1px solid var(--line); background: #fffdf8; padding: 10px; font-size: 14px; max-width: 520px; }
+.example-card img { width: 100%; height: auto; display: block; }
+.example-card strong { display: block; font: 24px/1 Bebas, sans-serif; letter-spacing: .5px; margin-bottom: 4px; }
+body[data-mode=static] .chapter-text.wide, html:not(.js) .chapter-text.wide { min-width: 0; }
+/* the old in-stage reduced view is no longer used */
+body[data-mode=static] .loader, body[data-mode=static] .pricing, body[data-mode=static] .open-example { display: none; }
+html:not(.js) .loader, html:not(.js) .play, html:not(.js) #motion, html:not(.js) .pricing, html:not(.js) .bottom, html:not(.js) .open-example { display: none; }
+
+/* loader: progress in MB and a way out on slow connections */
+.loader { flex-wrap: wrap; justify-content: center; max-width: calc(100% - 32px); }
+.loader-static { font-size: 12px; border: 1px solid #bcb2a4; background: #fff; min-height: 36px; padding: 6px 10px; cursor: pointer; }
+.loader.slow { border-color: var(--accent); }
+.loader.slow #loader-text::after { content: ' · Slow connection? The static version loads instantly.'; }
+/* book example clips: 480x832 portrait, cover the 700x1150 page (trims ~5% top and bottom) */
+.book-clip { position: absolute; inset: 0; width: 700px; height: 1150px; object-fit: cover; display: block; background: #1b1916; }
+/* page turns between book clips: the turning page may lean out of its page (toward the viewer), so no clipping */
+.page.web.clips { overflow: visible; background: transparent; }
+/* comic-page book clip: ink-bordered panels on paper, each a <video> of the same clip; sound effects in HTML */
+.book-comic { position: absolute; inset: 0; width: 700px; height: 1150px; background: #f4efe2; }
+.comic-panel { position: absolute; box-sizing: border-box; border: 6px solid #111; background: #f4efe2; overflow: hidden; opacity: 0; transition: opacity .25s; }
+.comic-panel.on { opacity: 1; }
+.comic-panel video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.comic-sfx { position: absolute; font: 900 64px/1 Impact, 'Arial Black', sans-serif; letter-spacing: 1px; color: #ffd23f; -webkit-text-stroke: 3px #111; paint-order: stroke fill;
+  text-shadow: 5px 5px 0 #111; transform: rotate(-8deg) scale(.4); opacity: 0; transition: transform .2s, opacity .2s; }
+.comic-sfx.on { opacity: 1; transform: rotate(-8deg) scale(1); }
+/* the back of a turned page, lying on the left page */
+/* left page and turned pages: their own light paper (owner: the film's dim page read as a dark layer on the text),
+   matched to the comic paper, with a soft shadow at the spine */
+#page-left { background: linear-gradient(to left, #d6cfbd 0, #ece6d7 7%, #f4efe2 100%); }
+.leaf-back { position: absolute; inset: 0; width: 700px; height: 1150px; box-sizing: border-box; padding: 70px 60px; visibility: hidden;
+  background: linear-gradient(to left, #d6cfbd 0, #ece6d7 7%, #f4efe2 100%); color: #3f3224; }
+.leaf-back .body { font-size: 36px; line-height: 1.45; }
+.book-still { width: 700px; height: 1150px; object-fit: cover; object-position: top; display: block; }
+
+@media (max-width: 768px) {
+  .topbar nav { display: none; }
+  .copy { left: 16px; right: 16px; max-width: none; top: 14px; padding: 14px 16px; }
+  .copy h1 { font-size: 34px; }
+  .pricing { left: 50%; right: auto; width: max-content; max-width: calc(100% - 32px); top: auto; bottom: 64px; transform: translateX(-50%); padding: 8px; }
+  .pricing .price-grid { flex-direction: column; }
+  .price-grid { grid-template-columns: 1fr; }
+  .bottom { left: 10px; right: 10px; font-size: 9px; }
+  .bottom #hint { display: none; }
+  .play { right: 10px; bottom: 50px; }
+}
+@media (max-width: 768px) {
+  body[data-mode=static] .chapter, html:not(.js) .chapter { grid-template-columns: 1fr; gap: 22px; padding: 36px 0; }
+  body[data-mode=static] .chapter.flip .chapter-text, html:not(.js) .chapter.flip .chapter-text { order: 0; }
+  .read { padding-left: 16px; padding-right: 16px; }
+  .static-hero { margin: 0 -16px 32px; min-height: 0; display: flex; flex-direction: column; }
+  .static-hero img { position: static; height: 46vh; min-height: 240px; }
+  .static-hero-copy { position: static; max-width: none; border-width: 0 0 1px; padding: 22px 16px; }
+  .static-hero-copy h1 { font-size: 44px; }
+  .styles { font-size: 24px; }
+  .example-card { grid-template-columns: 110px 1fr; }
+  .device { padding: 0 6px 6px; border-radius: 8px; }
+}
+@media (max-width: 375px) { .copy h1 { font-size: 30px; } .price { font-size: 28px; } }
+@media (max-width: 768px) {
+  .play { top: 10px; bottom: auto; right: 10px; }
+  .open-example { top: 10px; right: auto; left: 10px; }
+  .copy { top: 62px; }
+  .copy.caption { top: auto; bottom: 46px; }
+  .pricing { bottom: 46px; }
+}
+body[data-mode=static] .example-card, html:not(.js) .example-card { display: grid; }
+.read a.example-card { background: #fffdf8; color: var(--ink); padding: 10px; margin-top: 4px; }
+.read a.example-card:hover { border-color: var(--accent); }
+.read a.example-card span { color: var(--muted); }
+.read a.example-card strong { color: var(--ink); }
+/* the static hero spans the full width; everything else in the section keeps the reading measure */
+.read { max-width: none; padding-left: 0; padding-right: 0; }
+.read > :not(.static-hero) { max-width: 1180px; margin-left: auto; margin-right: auto; padding-left: 24px; padding-right: 24px; }
+.read > .credit { max-width: 1132px; padding-left: 0; padding-right: 0; }
+.static-hero { margin: 0 0 56px; }
+@media (max-width: 768px) {
+  .read > :not(.static-hero) { padding-left: 16px; padding-right: 16px; }
+  .read > .credit { margin-left: 16px; margin-right: 16px; }
+  .static-hero { margin: 0 0 32px; }
+}
+
+/* compact cards when the film area is short. Sized by the film area's own height (container query), not the window's:
+   on desktop the film area stops shrinking at its minimum, so below that nothing changes any more. */
+#stage { container: stage / size; }
+@media (min-width: 769px) {   /* phones keep their own card layout */
+@container stage (max-height: 640px) {
+  .copy { top: 12px; max-width: 320px; padding: 12px 16px; }
+  .copy h1 { font-size: clamp(24px, 3vw, 34px); margin: 8px 0 8px; }
+  .copy p:last-child { font-size: 13px; line-height: 1.45; }
+  .copy.caption { bottom: 40px; padding: 8px 14px; }
+  .copy.caption h1 { font-size: clamp(18px, 2vw, 24px); margin: 4px 0; }
+  .bottom { bottom: 8px; padding: 4px 10px; }
+  .play { bottom: 40px; }
+  .pricing { bottom: 40px; }
+  .open-example { top: 10px; }
+}
+@container stage (max-height: 580px) {
+  .copy { max-width: 270px; padding: 10px 12px; }
+  .copy h1 { font-size: 22px; }
+  .copy p:last-child { font-size: 12px; }
+  .copy.caption { max-width: min(460px, 60%); }
+  .copy.caption p:last-child { display: none; }
+  .bottom #hint { display: none; }
+}
+}
+/* phones held sideways: a slimmer top bar */
+@media (max-height: 620px) and (min-width: 769px) and (pointer: coarse) {
+  :root { --top: 48px; }
+  .topbar .brand { font-size: 24px; }
+  .topbar nav a { padding: 6px 10px; }
+}
+/* where the film meets a band, fade its edge instead of a hard cut */
+body.bands-x #film, body.bands-x #poster { -webkit-mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent); }
+body.bands-y #film, body.bands-y #poster { -webkit-mask-image: linear-gradient(180deg, transparent, #000 32px, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(180deg, transparent, #000 32px, #000 calc(100% - 32px), transparent); }
+body.bands-x.bands-y #film, body.bands-x.bands-y #poster { -webkit-mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent), linear-gradient(180deg, transparent, #000 32px, #000 calc(100% - 32px), transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent), linear-gradient(180deg, transparent, #000 32px, #000 calc(100% - 32px), transparent); mask-composite: intersect; }
+
+/* ---------- page frame: like a regular site, the page has a maximum and minimum size ----------
+   Everything (top bar content, the film stage, the sections below) sits in one centered column of at most
+   --page-max wide; the film stage is at most --stage-max-h tall, aligned to the top (under the bar). On desktop (mouse) the page
+   never shrinks below --page-min x --stage-min-h: a smaller window scrolls instead. Phones and tablets keep their own
+   responsive layout. */
+:root { --page-max: 1440px; --page-min: 1024px; --stage-max-h: 1100px; --stage-min-h: 720px; --gutter: #e2dccf; }
+html { background: var(--gutter); }
+body { max-width: var(--page-max); margin: 0 auto; background: var(--paper); box-shadow: 0 0 0 1px #d6cebf; }
+.topbar { position: sticky; top: 0; }
+main { padding-top: 0; }
+@media (min-width: 769px) {
+  #experience { background: var(--paper); }
+  #stage { height: min(calc(100svh - var(--top)), var(--stage-max-h)); }   /* tall windows: aligned to the top */
+}
+@media (min-width: 769px) and (pointer: fine), (min-width: 769px) and (pointer: none) {
+  body { min-width: var(--page-min); }
+  #stage { height: clamp(var(--stage-min-h), calc(100svh - var(--top)), var(--stage-max-h)); }
+  /* a window shorter than the minimum cuts off the bottom of the film, never the controls: everything placed along
+     the stage's bottom edge moves up by the hidden part (--cut), so it stays on screen */
+  #stage { --cut: max(0px, var(--stage-min-h) + var(--top) - 100svh); }
+  /* the scroll track is measured in window heights, but never in heights below the minimum: a shorter window keeps
+     the same track, so nothing rescales and the scroll position holds (the track is 1474 units = TRACK_VH in app.js) */
+  #experience { height: calc(1474 * max(1svh, (var(--stage-min-h) + var(--top)) / 100)); }
+  #stage .copy.caption, #stage .play, #stage .pricing, #stage .bottom, #stage .loader { translate: 0 calc(-1 * var(--cut)); }
+}
+
+/* Firefox: page text drawn into a canvas (see paintText in app.js); the HTML text stays for layout and screen readers */
+.text-canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+#page-left.canvas-text > :not(canvas):not(.leaf-back), .leaf-back.canvas-text > :not(canvas) { visibility: hidden; }
+.page ul li.dashed::before { content: none; }
+.page ul li .dash { color: var(--accent); }

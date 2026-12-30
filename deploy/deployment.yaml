@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: web, labels: { app: web } }
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: web } }
+  template:
+    metadata: { labels: { app: web } }
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 20
+      securityContext: { runAsNonRoot: true, runAsUser: 101, runAsGroup: 101, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: web
+          # The digest of the last build is in the summary of the workflow run. All zeros = no image yet: this must not be deployed.
+          image: ghcr.io/fractalthink/dreamthread-site@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          ports: [{ name: http, containerPort: 8080 }]
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: ["ALL"] } }
+          resources:
+            requests: { cpu: 25m, memory: 32Mi, ephemeral-storage: 16Mi }
+            limits: { cpu: 200m, memory: 64Mi, ephemeral-storage: 64Mi }
+          startupProbe: { httpGet: { path: /, port: http }, periodSeconds: 1, failureThreshold: 30 }
+          readinessProbe: { httpGet: { path: /, port: http }, periodSeconds: 5, timeoutSeconds: 2, failureThreshold: 2 }
+          livenessProbe: { httpGet: { path: /, port: http }, periodSeconds: 10, timeoutSeconds: 3, failureThreshold: 3 }
+          # keeps serving until the router has stopped sending requests to this Pod
+          lifecycle: { preStop: { exec: { command: ["sleep", "5"] } } }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+      volumes: [{ name: tmp, emptyDir: { sizeLimit: 16Mi } }]

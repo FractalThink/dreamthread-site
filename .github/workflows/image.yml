@@ -1,0 +1,30 @@
+# Builds, tests and publishes the image. Only by hand (Actions > image > Run workflow); a push starts nothing.
+name: image
+on: workflow_dispatch
+permissions: {}
+concurrency: { group: image, cancel-in-progress: false }
+jobs:
+  image:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: { contents: read, packages: write }
+    env: { IMAGE: "ghcr.io/fractalthink/dreamthread-site:${{ github.sha }}" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, 2026-07-20
+        with: { persist-credentials: false }
+      - name: files
+        run: python3 verify.py site site
+      - name: build
+        run: docker build --pull --provenance=false --platform linux/amd64 -t "$IMAGE" .
+      - name: test
+        run: bash smoke.sh "$IMAGE"
+      - name: publish
+        env: { TOKEN: "${{ github.token }}" }
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE"
+          digest=$(docker buildx imagetools inspect "$IMAGE" --format '{{.Manifest.Digest}}')
+          docker logout ghcr.io
+          [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "image: ghcr.io/fractalthink/dreamthread-site@$digest" | tee -a "$GITHUB_STEP_SUMMARY"

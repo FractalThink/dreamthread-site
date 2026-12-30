@@ -1,0 +1,6 @@
+/* Extend only Thai's camera band; unchanged B&B remains in v10.css. */
+html.js[data-industry="thai"] .journey{height:var(--adventure-height,420svh)}
+html.js[data-industry="thai"] body.static .journey{height:auto}
+/* Keep the fictional-example footer readable when the camera reaches white tableware. */
+html[data-industry="thai"] .scrim{background:linear-gradient(0deg,#101611b3,transparent 18%),linear-gradient(90deg,#141a18a6 0%,#171e1b38 42%,transparent 67%)}
+@media(max-width:760px){html.js[data-industry="thai"] .journey{height:auto}}

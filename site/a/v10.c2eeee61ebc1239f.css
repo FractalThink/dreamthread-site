@@ -1,0 +1,4 @@
+/* Only B&B's camera band grows; marketing setup and return keep their prior distances. */
+html.js[data-industry="bnb"] .journey{height:var(--adventure-height,420svh)}
+html.js[data-industry="bnb"] body.static .journey{height:auto}
+@media(max-width:760px){html.js[data-industry="bnb"] .journey{height:auto}}

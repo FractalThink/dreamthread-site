@@ -1,0 +1,6 @@
+/* Studio media options reuse the existing v15 shell; base chair/B&B/Thai unchanged. */
+html.js[data-example^="studio-"] .journey{height:var(--adventure-height,420svh)}
+html.js[data-example^="studio-"] body.static .journey{height:auto}
+html[data-example^="studio-"] .image-box img,html[data-example^="studio-"] .image-box video{object-fit:contain;background:#141613}
+.studio-versions{margin:24px 0;font-size:13px;line-height:1.7}.studio-versions[hidden]{display:none}.studio-versions a{display:inline-block;margin:4px 14px 4px 0;color:inherit;text-underline-offset:4px}.studio-versions a[aria-current="page"]{font-weight:700;text-decoration-thickness:2px}.studio-versions p{margin:4px 0}
+@media(max-width:760px){html.js[data-example^="studio-"] .journey{height:auto}.studio-versions a{display:block;margin:8px 0}}

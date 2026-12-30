@@ -1,0 +1,7 @@
+/* Story text belongs to the fictional B&B, not the outer Dreamthread headline. */
+.adventure-story{position:absolute;z-index:2;left:6%;right:6%;bottom:85px;max-width:540px;color:#fff;pointer-events:none;text-shadow:0 2px 16px #0009}
+.adventure-story:before{content:'';position:absolute;z-index:-1;inset:-18px -24px;background:linear-gradient(90deg,#111b1880,transparent);filter:blur(14px);pointer-events:none}.adventure-story[hidden]{display:none}.website .adventure-story .story-eyebrow{font:400 10px/1.6 Arial,sans-serif;letter-spacing:1.8px;text-transform:uppercase}
+.website .adventure-story h2{font:400 clamp(30px,3.5vw,50px)/1.08 Georgia,'Times New Roman',serif;letter-spacing:-.035em;text-transform:none;margin:13px 0 14px}
+.website .adventure-story p{font:400 14px/1.65 Arial,sans-serif;margin:0;max-width:430px}
+@media(max-height:750px) and (min-width:761px){.adventure-story{bottom:65px;max-width:480px}.website .adventure-story h2{font-size:36px}.website .adventure-story p{font-size:13px}}
+@media(max-width:760px){.adventure-story{left:7%;right:7%;bottom:56px}.website .adventure-story h2{font-size:30px;margin:10px 0}.website .adventure-story p{font-size:12px}}

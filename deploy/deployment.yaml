@@ -15,7 +15,7 @@ spec:
       containers:
         - name: web
           # The digest of the last build is in the summary of the workflow run. All zeros = no image yet: this must not be deployed.
-          image: ghcr.io/fractalthink/dreamthread-site@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          image: ghcr.io/fractalthink/dreamthread-site@sha256:4c8c9091b2d4bed4e053dfcc5f85e2658337ffe79c7c8d020ee7f339ad45822c
           ports: [{ name: http, containerPort: 8080 }]
           securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: ["ALL"] } }
           resources:
